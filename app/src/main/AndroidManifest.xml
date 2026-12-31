@@ -52,6 +52,7 @@
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
             </intent-filter>
+            </activity>
              <activity
          android:name=".IntentReceiverActivity"
          android:exported="true"
@@ -59,7 +60,7 @@
 
         
             <intent-filter>
-                </activity>
+                
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.OPENABLE" />
                 <category android:name="android.intent.category.DEFAULT" />
