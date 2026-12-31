@@ -35,13 +35,13 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: love-android-debug.apk
-        path: app/build/outputs/apk/normalRecord/debug/app-normal-record-debug.apk
+        path: app/build/outputs/apk/embedRecord/debug/app-embed-record-debug.apk
     - name: Artifact (Normal unsigned APK)
       if: ${{ matrix.build_type == 'Release' }}
       uses: actions/upload-artifact@v4
       with:
         name: love-android.apk
-        path: app/build/outputs/apk/normalRecord/release/app-normal-record-release-unsigned.apk
+        path: app/build/outputs/apk/embedRecord/release/app-embed-record-release-unsigned.apk
     - name: Artifact (Normal AAB w/o recording)
       if: ${{ matrix.build_type == 'Release' }}
       uses: actions/upload-artifact@v4
