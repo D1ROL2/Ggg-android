@@ -440,4 +440,83 @@ public class GameActivity extends SDLActivity {
             }
         }
     }
-}
+private File loveSaveDir = null;
+    private Handler galleryHandler = new Handler(Looper.getMainLooper());
+    private Runnable galleryChecker = new Runnable() {
+        @Override
+        public void run() {
+            checkPickRequest();
+            galleryHandler.postDelayed(this, 300);
+        }
+    };
+
+    {
+        galleryHandler.postDelayed(galleryChecker, 500);
+    }
+
+    private File findReqFile(File dir, int depth) {
+        if (dir == null || !dir.exists() || depth > 3) return null;
+        File req = new File(dir, "pick_req.txt");
+        if (req.exists()) return req;
+        File[] files = dir.listFiles();
+        if (files != null) {
+            for (File f : files) {
+                if (f.isDirectory()) {
+                    File found = findReqFile(f, depth + 1);
+                    if (found != null) return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private void checkPickRequest() {
+        try {
+            File req = findReqFile(getFilesDir(), 0);
+            if (req == null) req = findReqFile(getExternalFilesDir(null), 0);
+            if (req != null) {
+                loveSaveDir = req.getParentFile();
+                Scanner sc = new Scanner(req);
+                int slot = sc.hasNextInt() ? sc.nextInt() : 1;
+                sc.close();
+                req.delete();
+
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.setType("image/*");
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                startActivityForResult(Intent.createChooser(intent, "Выберите фото"), 9000 + slot);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode >= 9001 && requestCode <= 9020) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && loveSaveDir != null) {
+                int slot = requestCode - 9000;
+                try {
+                    InputStream is = getContentResolver().openInputStream(data.getData());
+                    Bitmap orig = BitmapFactory.decodeStream(is);
+                    if (is != null) is.close();
+                    if (orig != null) {
+                        Bitmap scaled = Bitmap.createScaledBitmap(orig, 96, 96, true);
+                        File outFile = new File(loveSaveDir, "custom" + slot + ".png");
+                        FileOutputStream fos = new FileOutputStream(outFile);
+                        scaled.compress(Bitmap.CompressFormat.PNG, 100, fos);
+                        fos.close();
+
+                        File doneFile = new File(loveSaveDir, "picked_ok.txt");
+                        FileOutputStream dfos = new FileOutputStream(doneFile);
+                        dfos.write(String.valueOf(slot).getBytes());
+                        dfos.close();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }}
