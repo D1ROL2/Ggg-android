@@ -59,6 +59,7 @@
 
         
             <intent-filter>
+                </activity>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.OPENABLE" />
                 <category android:name="android.intent.category.DEFAULT" />
