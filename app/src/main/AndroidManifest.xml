@@ -52,7 +52,11 @@
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
             </intent-filter>
-        </activity>
+             <activity
+         android:name=".IntentReceiverActivity"
+         android:exported="true"
+         android:theme="@android:style/Theme.Translucent.NoTitleBar">
+
         
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
