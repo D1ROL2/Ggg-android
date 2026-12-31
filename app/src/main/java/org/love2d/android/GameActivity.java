@@ -503,29 +503,58 @@ private File loveSaveDir = null;
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode >= 9001 && requestCode <= 9020) {
-            if (resultCode == RESULT_OK && data != null && data.getData() != null && loveSaveDir != null) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
                 int slot = requestCode - 9000;
                 try {
-                    InputStream is = getContentResolver().openInputStream(data.getData());
-                    Bitmap orig = BitmapFactory.decodeStream(is);
+                    if (loveSaveDir == null) {
+                        File f = findReqFile(getFilesDir(), 0);
+                        if (f != null) loveSaveDir = f.getParentFile();
+                        else {
+                            File saveRoot = new File(getFilesDir(), "save");
+                            File[] dirs = saveRoot.listFiles();
+                            if (dirs != null && dirs.length > 0) loveSaveDir = dirs[0];
+                            else loveSaveDir = saveRoot;
+                        }
+                    }
+
+                    Uri uri = data.getData();
+                    BitmapFactory.Options opts = new BitmapFactory.Options();
+                    opts.inJustDecodeBounds = true;
+                    InputStream isBounds = getContentResolver().openInputStream(uri);
+                    BitmapFactory.decodeStream(isBounds, null, opts);
+                    if (isBounds != null) isBounds.close();
+
+                    int sample = 1;
+                    while (opts.outWidth / sample > 256 && opts.outHeight / sample > 256) {
+                        sample *= 2;
+                    }
+
+                    BitmapFactory.Options decodeOpts = new BitmapFactory.Options();
+                    decodeOpts.inSampleSize = sample;
+                    InputStream is = getContentResolver().openInputStream(uri);
+                    Bitmap orig = BitmapFactory.decodeStream(is, null, decodeOpts);
                     if (is != null) is.close();
-                    if (orig != null) {
+
+                    if (orig != null && loveSaveDir != null) {
                         Bitmap scaled = Bitmap.createScaledBitmap(orig, 96, 96, true);
+                        if (scaled != orig) orig.recycle();
+
                         File outFile = new File(loveSaveDir, "custom" + slot + ".png");
                         FileOutputStream fos = new FileOutputStream(outFile);
-                        scaled.compress(Bitmap.CompressFormat.PNG, 100, fos);
+                        scaled.compress(Bitmap.CompressFormat.PNG, 95, fos);
                         fos.close();
+                        scaled.recycle();
 
                         File doneFile = new File(loveSaveDir, "picked_ok.txt");
                         FileOutputStream dfos = new FileOutputStream(doneFile);
                         dfos.write(String.valueOf(slot).getBytes());
                         dfos.close();
                     }
-                } catch (Exception e) {
-                    e.printStackTrace();
+                } catch (Throwable t) {
+                    t.printStackTrace();
                 }
             }
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
-    }}
+    }
